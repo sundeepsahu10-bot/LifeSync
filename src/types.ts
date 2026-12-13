@@ -1,9 +1,20 @@
+
 export type ItemCategory =
   | 'reminder'
   | 'bill'
   | 'subscription'
   | 'document'
   | 'event'
+
+// Categories used by the AI Daily Planner
+export type PlannerCategory =
+  | 'routine'
+  | 'fitness'
+  | 'study'
+  | 'meal'
+  | 'work'
+  | 'personal'
+  | 'other'
 
 export interface LifeItem {
   id: string
@@ -13,6 +24,24 @@ export interface LifeItem {
   done: boolean
   detail?: string
   completedAt?: string
+
+  // Reminder time
+  reminderTime?: string
+
+  // Daily planner scheduling
+  startTime?: string
+  endTime?: string
+  duration?: number
+  plannerCategory?: PlannerCategory
+
+  // Reminder preferences
+  notificationEnabled?: boolean
+  soundEnabled?: boolean
+  vibrationEnabled?: boolean
+  advanceReminder?: number
+
+  // Groups activities created in the same daily plan
+  planId?: string
 }
 
 export const CATEGORY_LABELS: Record<ItemCategory, string> = {
@@ -37,8 +66,10 @@ export const CATEGORY_TONES: Record<ItemCategory, CategoryTone> = {
   document: 'neutral',
   event: 'success',
 }
+
 export type PageId =
   | 'dashboard'
+  | 'planner'
   | 'reminders'
   | 'bills'
   | 'subscriptions'

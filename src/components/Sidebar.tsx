@@ -13,6 +13,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { id: 'planner', label: 'Planner', icon: 'calendar' },
   { id: 'reminders', label: 'Reminders', icon: 'reminders' },
   { id: 'bills', label: 'Bills', icon: 'bills' },
   { id: 'subscriptions', label: 'Subscriptions', icon: 'subscriptions' },
@@ -34,8 +35,8 @@ export function Sidebar({
   currentPage,
   onPageChange,
 }: SidebarProps) {
-  // Controls the navigation menu on small screens.
   const [open, setOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -45,60 +46,134 @@ export function Sidebar({
     }
   }
 
+  function handleNavigation(page: PageId) {
+    onPageChange(page)
+    setOpen(false)
+  }
+
   return (
-    <aside className="sidebar" data-open={open} onKeyDown={handleKeyDown}>
-      <div className="sidebar-top">
-        <div className="brand">
-          <span className="brand-mark">
-            <Icon name="logo" size={18} />
-          </span>
-          <span>LifeSync</span>
-        </div>
+    <>
+      {/* Always-visible mobile menu button */}
+      <button
+        ref={toggleRef}
+        type="button"
+        className="icon-btn sidebar-toggle"
+        aria-label={open ? 'Close main menu' : 'Open main menu'}
+        aria-expanded={open}
+        aria-controls="sidebar-panel"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Icon name={open ? 'close' : 'menu'} />
+      </button>
 
+      {open && (
         <button
-          ref={toggleRef}
           type="button"
-          className="icon-btn sidebar-toggle"
-          aria-label="Main menu"
-          aria-expanded={open}
-          aria-controls="sidebar-panel"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <Icon name={open ? 'close' : 'menu'} />
-        </button>
-      </div>
+          className="sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setOpen(false)}
+        />
+      )}
 
-      <div id="sidebar-panel" className="sidebar-panel">
-        <nav aria-label="Primary">
-          <ul className="nav-list">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className="nav-item"
-                  aria-current={
-                    currentPage === item.id ? 'page' : undefined
-                  }
-                  onClick={() => {
-                    onPageChange(item.id)
-                    setOpen(false)
-                  }}
-                >
-                  <Icon name={item.icon} />
-                  <span>{item.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <aside
+        className="sidebar"
+        data-open={open}
+        data-collapsed={collapsed}
+        onKeyDown={handleKeyDown}
+      >
+        <div className="sidebar-top">
+          <button
+            type="button"
+            className="brand"
+            aria-label="LifeSync home"
+            onClick={() => handleNavigation('dashboard')}
+          >
+            <span className="brand-mark" aria-hidden="true">
+              <Icon name="logo" size={18} />
+            </span>
+            <span className="brand-name">LifeSync</span>
+          </button>
 
-        <div className="sidebar-footer">
-          <p className="text-overline">Appearance</p>
-          <ThemeSwitcher theme={theme} onChange={onThemeChange} />
-
-          <p className="creator-credit">Made by Sundeep</p>
+          <button
+            type="button"
+            className="icon-btn sidebar-desktop-toggle"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            aria-controls="sidebar-panel"
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <Icon name="menu" />
+          </button>
         </div>
-      </div>
-    </aside>
+
+        <div id="sidebar-panel" className="sidebar-panel">
+          <nav aria-label="Primary navigation">
+            <p className="text-overline sidebar-section-label">
+              Workspace
+            </p>
+
+            <ul className="nav-list">
+              {NAV_ITEMS.map((item) => {
+                const isActive = currentPage === item.id
+
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="nav-item"
+                      data-active={isActive}
+                      aria-current={isActive ? 'page' : undefined}
+                      title={collapsed ? item.label : undefined}
+                      onClick={() => handleNavigation(item.id)}
+                    >
+                      <span className="nav-item-icon" aria-hidden="true">
+                        <Icon name={item.icon} />
+                      </span>
+
+                      <span className="nav-item-label">
+                        {item.label}
+                      </span>
+
+                      {isActive && (
+                        <span
+                          className="nav-active-indicator"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+
+          <div className="sidebar-footer">
+            <div className="sidebar-appearance">
+              <p className="text-overline sidebar-section-label">
+                Appearance
+              </p>
+
+              <ThemeSwitcher
+                theme={theme}
+                onChange={onThemeChange}
+              />
+            </div>
+
+            <div className="sidebar-credit">
+              <span className="sidebar-credit-mark" aria-hidden="true">
+                <Icon name="logo" size={14} />
+              </span>
+
+              <div>
+                <p className="creator-credit">LifeSync</p>
+                <p className="sidebar-credit-caption">
+                  Made by Sundeep
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
   )
 }

@@ -1,5 +1,4 @@
 
-import { QuickAdd } from './QuickAdd'
 import { formatDueLabel } from '../lib/dates'
 import {
   CATEGORY_LABELS,
@@ -22,6 +21,10 @@ const PAGE_CONTENT: Record<
   Exclude<PageId, 'dashboard'>,
   { title: string; description: string }
 > = {
+  planner: {
+    title: 'Daily Planner',
+    description: 'Plan your day, organize your tasks, and stay on schedule.',
+  },
   reminders: {
     title: 'Reminders',
     description: 'Keep track of tasks and things you need to remember.',
@@ -59,11 +62,70 @@ const PAGE_CATEGORIES: Partial<
 
 function CategoryBadge({ category }: { category: ItemCategory }) {
   const tone = CATEGORY_TONES[category]
+  const className =
+    tone === 'neutral' ? 'badge' : `badge badge-${tone}`
 
   return (
-    <span className={tone === 'neutral' ? 'badge' : `badge badge-${tone}`}>
+    <span className={className}>
       {CATEGORY_LABELS[category]}
     </span>
+  )
+}
+
+function ItemRow({
+  item,
+  today,
+  onToggle,
+}: {
+  item: LifeItem
+  today: string
+  onToggle: (id: string) => void
+}) {
+  const inputId = `section-item-${item.id}`
+  const isOverdue = !item.done && item.dueDate < today
+  const isDueToday = !item.done && item.dueDate === today
+
+  return (
+    <li
+      className="item"
+      key={item.id}
+      data-done={item.done}
+      data-overdue={isOverdue}
+    >
+      <input
+        id={inputId}
+        className="item-check"
+        type="checkbox"
+        checked={item.done}
+        onChange={() => onToggle(item.id)}
+        aria-label={`${item.done ? 'Mark incomplete' : 'Mark complete'}: ${item.title}`}
+      />
+
+      <div className="item-body">
+        <label htmlFor={inputId} className="item-title">
+          {item.title}
+        </label>
+
+        <span className="item-meta">
+          <time dateTime={item.dueDate}>
+            {formatDueLabel(item.dueDate, today)}
+          </time>
+          {item.detail ? ` · ${item.detail}` : ''}
+        </span>
+      </div>
+
+      <div className="item-trailing">
+        {isOverdue && (
+          <span className="badge badge-danger">Overdue</span>
+        )}
+
+        {isDueToday && (
+          <span className="badge badge-warning">Due today</span>
+        )}
+
+        <CategoryBadge category={item.category} />
+      </div>
+    </li>
   )
 }
 
@@ -73,7 +135,6 @@ export function SectionPage({
   today,
   isFiltered,
   onToggle,
-  onAdd,
 }: SectionPageProps) {
   if (page === 'dashboard') return null
 
@@ -83,84 +144,125 @@ export function SectionPage({
   const categoryItems = category
     ? items
         .filter((item) => item.category === category)
-        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+        .sort((a, b) => {
+          if (a.done !== b.done) {
+            return Number(a.done) - Number(b.done)
+          }
+
+          return (
+            a.dueDate.localeCompare(b.dueDate) ||
+            a.title.localeCompare(b.title)
+          )
+        })
     : []
 
+  const remainingCount = categoryItems.filter(
+    (item) => !item.done,
+  ).length
+
+  const completedCount = categoryItems.length - remainingCount
+
   return (
-    <section className="section-page" aria-labelledby="section-page-title">
-      <p className="text-overline">LifeSync / {content.title}</p>
-      <h1 id="section-page-title">{content.title}</h1>
-      <p>{content.description}</p>
+    <section
+      className="section-page"
+      aria-labelledby="section-page-title"
+    >
+      <header className="section-page-header">
+        <p className="text-overline">
+          LifeSync <span aria-hidden="true">/</span> {content.title}
+        </p>
+
+        <h1 id="section-page-title">{content.title}</h1>
+
+        <p className="section-page-description">
+          {content.description}
+        </p>
+      </header>
 
       {category ? (
-        <>
-          <QuickAdd
-            key={page}
-            today={today}
-            defaultCategory={category}
-            onAdd={onAdd}
-            />
+        <section
+          className="card panel section-items-panel"
+          aria-labelledby="section-items-title"
+        >
+          <div className="panel-head">
+            <div className="panel-heading">
+              <h2 id="section-items-title">
+                Your {content.title.toLowerCase()}
+              </h2>
 
-          <section
-            className="card panel"
-            aria-label={`${content.title} items`}
-          >
-            <div className="panel-head">
-              <h2>Your {content.title.toLowerCase()}</h2>
               <p className="text-muted text-small">
-                {categoryItems.filter((item) => !item.done).length} remaining
+                {remainingCount === 0
+                  ? 'Everything is up to date.'
+                  : `${remainingCount} ${remainingCount === 1 ? 'item' : 'items'} remaining`}
               </p>
             </div>
 
-            {categoryItems.length === 0 ? (
-              <p className="empty">
+            <span
+              className="panel-count"
+              aria-label={`${categoryItems.length} total items`}
+            >
+              {categoryItems.length}
+            </span>
+          </div>
+
+          {categoryItems.length === 0 ? (
+            <div className="empty section-empty" role="status">
+              <span
+                className="section-empty-mark"
+                aria-hidden="true"
+              >
+                ✓
+              </span>
+
+              <h3>
+                {isFiltered ? 'No matching items' : 'Nothing here yet'}
+              </h3>
+
+              <p>
                 {isFiltered
-                  ? `No ${content.title.toLowerCase()} match your search.`
-                  : `No ${content.title.toLowerCase()} yet. Use Quick add above to create one.`}
+                  ? `No ${content.title.toLowerCase()} match your current search or filters.`
+                  : `No ${content.title.toLowerCase().replace(/s$/, '')} yet.`}
               </p>
-            ) : (
+            </div>
+          ) : (
+            <>
               <ul className="item-list">
-                {categoryItems.map((item) => {
-                  const inputId = `section-item-${item.id}`
-
-                  return (
-                    <li
-                      className="item"
-                      key={item.id}
-                      data-done={item.done}
-                    >
-                      <input
-                        id={inputId}
-                        className="item-check"
-                        type="checkbox"
-                        checked={item.done}
-                        onChange={() => onToggle(item.id)}
-                      />
-
-                      <div className="item-body">
-                        <label htmlFor={inputId} className="item-title">
-                          {item.title}
-                        </label>
-
-                        <span className="item-meta">
-                          <time dateTime={item.dueDate}>
-                            {formatDueLabel(item.dueDate, today)}
-                          </time>
-                          {item.detail ? ` · ${item.detail}` : ''}
-                        </span>
-                      </div>
-
-                      <CategoryBadge category={item.category} />
-                    </li>
-                  )
-                })}
+                {categoryItems.map((item) => (
+                  <ItemRow
+                    key={item.id}
+                    item={item}
+                    today={today}
+                    onToggle={onToggle}
+                  />
+                ))}
               </ul>
-            )}
-          </section>
-        </>
+
+              <div className="section-list-footer">
+                <span className="text-muted text-small">
+                  {completedCount} of {categoryItems.length} completed
+                </span>
+
+                {remainingCount === 0 && (
+                  <span className="section-complete-label">
+                    <span aria-hidden="true">✓</span>
+                    All caught up
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+        </section>
       ) : (
         <div className="card section-placeholder">
+          <span
+            className="section-placeholder-mark"
+            aria-hidden="true"
+          >
+            <span>✦</span>
+          </span>
+
           <h2>Coming next</h2>
+
           <p>
             This section is ready for its features. We will build it using
             LifeSync components and data.

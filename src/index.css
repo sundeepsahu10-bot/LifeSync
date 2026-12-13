@@ -1,78 +1,81 @@
-/* =============================================================
-   LifeSync design system: Phase 2.1
-   Tokens first, then base styles, then a few tiny utilities.
 
-   Themes: colours use light-dark(). The theme follows the system
-   by default. Adding data-theme="light" or data-theme="dark" on
-   <html> overrides it (used by the manual toggle later).
+/* =============================================================
+   LifeSync design system: Phase 2.2
+   Colorful pastel dashboard foundation.
+
+   Themes:
+   - System: follows device preference
+   - Light: soft pastel surfaces
+   - Dark: deep, muted colorful surfaces
    ============================================================= */
 
 :root {
   color-scheme: light dark;
-  
-  /* ---------- LifeOS colorful dashboard palette ---------- */
-  --color-accent-emerald: light-dark(#059669, #00e6a0);
-  --color-accent-blue: light-dark(#2563eb, #4da3ff);
-  --color-accent-violet: light-dark(#7c3aed, #ad83ff);
-  --color-accent-amber: light-dark(#b45309, #ffca57);
-  --color-accent-pink: light-dark(#db2777, #ff5c8a);
-  --color-accent-cyan: light-dark(#0891b2, #46d9ef);
 
-  --color-card-emerald: light-dark(#ecfdf5, #102b26);
-  --color-card-blue: light-dark(#eff6ff, #15233c);
-  --color-card-violet: light-dark(#f5f3ff, #241b3b);
-  --color-card-amber: light-dark(#fffbeb, #332715);
+  /* ---------- Accent palette ---------- */
+  --color-accent-emerald: light-dark(#159b79, #65dfb8);
+  --color-accent-blue: light-dark(#5086e8, #85b2ff);
+  --color-accent-violet: light-dark(#9271df, #b9a0ff);
+  --color-accent-amber: light-dark(#d99545, #f4c17b);
+  --color-accent-pink: light-dark(#dc78a5, #f39abd);
+  --color-accent-cyan: light-dark(#4ba9bd, #83d8e8);
 
-  --shadow-glow-emerald: 0 0 28px rgb(0 230 160 / 0.12);
-  --radius-dashboard: 1.125rem;
+  /* ---------- Pastel card backgrounds ---------- */
+  --color-card-emerald: light-dark(#e5f7ef, #203c35);
+  --color-card-blue: light-dark(#eaf1ff, #25344e);
+  --color-card-violet: light-dark(#f0ebff, #332a4b);
+  --color-card-amber: light-dark(#fff3e3, #403322);
+  --color-card-pink: light-dark(#ffedf4, #432b39);
+  --color-card-cyan: light-dark(#e6f7fa, #203941);
+
+  --shadow-glow-emerald: 0 0 28px rgb(101 223 184 / 0.12);
+  --radius-dashboard: 1.25rem;
+
+   /* ---------- Main surfaces ---------- */
+  --color-bg: light-dark(#f7f5ef, #171922);
+  --color-fg: light-dark(#34333d, #f0eff7);
+  --color-surface: light-dark(#fffefa, #22242e);
+  --color-surface-muted: light-dark(#f0eee8, #2b2d38);
+  --color-fg-muted: light-dark(#85818a, #aaa8bd);
+  --color-border: light-dark(#eae5dc, #383946);
+  --color-border-strong: light-dark(#dcd5ca, #4b4c5b);
+
+  /* ---------- Primary: pastel violet ---------- */
+  --color-primary: light-dark(#8064d6, #b49aff);
+  --color-primary-hover: light-dark(#6d50c4, #c5b2ff);
+  --color-primary-fg: light-dark(#ffffff, #21183a);
+  --color-primary-soft: light-dark(#eee8ff, #342b4d);
+  --color-primary-soft-fg: light-dark(#684db5, #d0c0ff);
+
+  /* ---------- Secondary: turquoise ---------- */
+  --color-secondary: light-dark(#299f91, #65d6c5);
+  --color-secondary-hover: light-dark(#218578, #86e5d5);
+  --color-secondary-fg: light-dark(#ffffff, #142c25);
+  --color-secondary-soft: light-dark(#e0f4ef, #203c38);
+  --color-secondary-soft-fg: light-dark(#24796f, #9cebdc);
 
 
-  /* ---------- Colour: surfaces, text, borders ---------- */
-  --color-bg: light-dark(#f7f8fa, #0f1117);
-  --color-fg: light-dark(#14161f, #eceef4);
-  --color-surface: light-dark(#ffffff, #171a23);
-  --color-surface-muted: light-dark(#f0f2f6, #1e222d);
-  --color-fg-muted: light-dark(#5b6272, #9aa1b2);
-  --color-border: light-dark(#e2e5ec, #2a2e3b);
-  --color-border-strong: light-dark(#c9cedb, #3b4152);
+  /* ---------- Status colors ---------- */
+  --color-success: light-dark(#278b64, #69d6a4);
+  --color-success-soft: light-dark(#e5f6ec, #203a30);
+  --color-success-soft-fg: light-dark(#216b4d, #9be9c0);
 
+  --color-warning: light-dark(#c18436, #efbd70);
+  --color-warning-soft: light-dark(#fff3df, #403322);
+  --color-warning-soft-fg: light-dark(#916021, #f5d19b);
 
-  /* ---------- Colour: primary (emerald) ---------- */
-  --color-primary: light-dark(#059669, #00e6a0);
-  --color-primary-hover: light-dark(#047857, #33efb5);
-  --color-primary-fg: light-dark(#ffffff, #071b16);
-  --color-primary-soft: light-dark(#d1fae5, #12392e);
-  --color-primary-soft-fg: light-dark(#065f46, #8fffd5);
-
-
-  /* ---------- Colour: secondary (electric blue) ---------- */
-  --color-secondary: light-dark(#2563eb, #4da3ff);
-  --color-secondary-hover: light-dark(#1d4ed8, #80bcff);
-  --color-secondary-fg: light-dark(#ffffff, #071426);
-  --color-secondary-soft: light-dark(#dbeafe, #172d49);
-  --color-secondary-soft-fg: light-dark(#1d4ed8, #a8d2ff);
-
-  /* ---------- Colour: status ---------- */
-  --color-success: light-dark(#15803d, #4ade80);
-  --color-success-soft: light-dark(#e6f5ec, #112a1c);
-  --color-success-soft-fg: light-dark(#14532d, #86efac);
-
-  --color-warning: light-dark(#b45309, #fbbf24);
-  --color-warning-soft: light-dark(#fcf1dc, #2c2210);
-  --color-warning-soft-fg: light-dark(#78350f, #fcd34d);
-
-  --color-danger: light-dark(#dc2626, #f87171);
-  --color-danger-soft: light-dark(#fdeaea, #301517);
-  --color-danger-soft-fg: light-dark(#991b1b, #fca5a5);
+  --color-danger: light-dark(#d45d76, #f08da1);
+  --color-danger-soft: light-dark(#ffedf0, #422a34);
+  --color-danger-soft-fg: light-dark(#a83e59, #ffb4c2);
 
   /* ---------- Focus ---------- */
-  --color-focus: light-dark(#4f46e5, #a5b4fc);
+  --color-focus: light-dark(#9271df, #b9a0ff);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
   /* ---------- Typography ---------- */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas,
     'Liberation Mono', monospace;
 
@@ -83,7 +86,7 @@
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-3xl: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
-  --text-4xl: clamp(2.25rem, 1.8rem + 2vw, 3.25rem); /* display / hero */
+  --text-4xl: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -96,7 +99,7 @@
   --tracking-tight: -0.02em;
   --tracking-wide: 0.06em;
 
-  /* ---------- Spacing (4px base) ---------- */
+  /* ---------- Spacing ---------- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -116,13 +119,15 @@
   --radius-xl: 1.25rem;
   --radius-full: 9999px;
 
-  /* ---------- Shadows (soft; stronger in dark mode) ---------- */
-  --shadow-color: light-dark(rgb(20 24 40 / 0.08), rgb(0 0 0 / 0.45));
-  --shadow-sm: 0 1px 2px var(--shadow-color), 0 1px 1px var(--shadow-color);
-  --shadow-md: 0 4px 12px -2px var(--shadow-color),
-    0 2px 4px -2px var(--shadow-color);
-  --shadow-lg: 0 12px 28px -6px var(--shadow-color),
-    0 4px 10px -4px var(--shadow-color);
+  /* ---------- Shadows ---------- */
+  --shadow-color: light-dark(
+    rgb(85 72 58 / 0.08),
+    rgb(0 0 0 / 0.35)
+  );
+
+  --shadow-sm: 0 2px 6px var(--shadow-color);
+  --shadow-md: 0 7px 20px -5px var(--shadow-color);
+  --shadow-lg: 0 16px 36px -10px var(--shadow-color);
 
   /* ---------- Motion ---------- */
   --duration-fast: 120ms;
@@ -135,10 +140,11 @@
   --container-narrow: 40rem;
 }
 
-/* Manual theme override (set on <html>; the System option removes it) */
+/* ---------- Manual theme overrides ---------- */
 :root[data-theme='light'] {
   color-scheme: light;
 }
+
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
@@ -188,6 +194,9 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
 }
 
 #root {
@@ -211,22 +220,27 @@ h1 {
   font-size: var(--text-3xl);
   letter-spacing: var(--tracking-tight);
 }
+
 h2 {
   font-size: var(--text-2xl);
   letter-spacing: -0.015em;
 }
+
 h3 {
   font-size: var(--text-xl);
   line-height: var(--leading-snug);
 }
+
 h4 {
   font-size: var(--text-lg);
   line-height: var(--leading-snug);
 }
+
 h5 {
   font-size: var(--text-base);
   line-height: var(--leading-snug);
 }
+
 h6 {
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
@@ -250,17 +264,24 @@ a {
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.18em;
 }
+
 a:hover {
   color: var(--color-primary-hover);
 }
 
+/* ---------- Dividers and selection ---------- */
 hr {
   border: 0;
   border-top: 1px solid var(--color-border);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    transparent
+  );
+  color: var(--color-fg);
 }
 
 ::placeholder {
@@ -293,6 +314,7 @@ pre {
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
 }
+
 pre code {
   padding: 0;
   background: none;
@@ -306,6 +328,7 @@ video,
 canvas {
   max-width: 100%;
 }
+
 img,
 video {
   display: block;
@@ -320,7 +343,15 @@ textarea {
   color: inherit;
 }
 
-/* ---------- Accessible focus (keyboard users) ---------- */
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------- Accessible keyboard focus ---------- */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
@@ -339,7 +370,7 @@ textarea {
 }
 
 /* =============================================================
-   Tiny utilities (kept deliberately small)
+   Utilities
    ============================================================= */
 
 .container {

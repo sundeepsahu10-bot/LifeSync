@@ -1,8 +1,8 @@
-# LifeOS
+# LifeSync
 
 ## Vision
 
-LifeOS is a personal life-management web application that helps people
+LifeSync is a personal life-management web application that helps people
 remember and manage important everyday responsibilities from one place.
 
 ## Core Promise
@@ -81,7 +81,7 @@ Track:
 - Return deadline
 
 ### Calendar
-Display all important LifeOS events.
+Display all important LifeSync events.
 
 ### Search
 Search across reminders, bills, subscriptions,
@@ -89,7 +89,7 @@ documents and warranties.
 
 ## Design
 
-LifeOS should feel:
+Lifesync should feel:
 - Modern
 - Premium
 - Minimal
